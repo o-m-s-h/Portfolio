@@ -451,7 +451,7 @@ function App() {
                 <div className="timeline-meta">
                   <span>Keshav Memorial Engineering College</span>
                   <span>Hyderabad</span>
-                  <span>CGPA · 8.18</span>
+                  <span>CGPA · 8.34</span>
                 </div>
               </div>
             </div>
