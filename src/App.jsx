@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import logo from './monogram.svg'
 import Sculpture from './Sculpture'
+import ProjectArt from './ProjectArt'
 import { email, github, projects } from './projects'
 
 const sections = ['Home', 'Projects', 'About', 'Contact']
@@ -129,7 +130,7 @@ function ProjectGallery({ onSelect }) {
       <div className={list ? 'projects list' : 'projects grid'}>
         {visible.map(project => (
           <article key={project.id} className="project">
-            <div className="cover"><img src={'./art/' + project.id + '.webp'} alt="" loading="lazy" /></div>
+            <ProjectArt id={project.id} />
             <div>
               <h3>
                 <button onClick={() => onSelect(project)} aria-haspopup="dialog" aria-label={'View ' + project.title + ' details'}>
@@ -137,6 +138,9 @@ function ProjectGallery({ onSelect }) {
                 </button>
               </h3>
               <p>{project.summary}</p>
+              <div className="project-result">
+                <strong>{project.results[0][0]}</strong> {project.results[0][1]}
+              </div>
             </div>
           </article>
         ))}
@@ -167,7 +171,7 @@ function Dialog({ children, onClose, className }) {
 function ProjectDetails({ project, onClose }) {
   return (
     <Dialog className="details" onClose={onClose}>
-      <div className="cover"><img src={'./art/' + project.id + '.webp'} alt="" /></div>
+      <ProjectArt id={project.id} detail />
       <div className="case-copy">
         <h2 id="dialog-title">{project.title}</h2>
         <p>{project.summary}</p>
@@ -176,7 +180,12 @@ function ProjectDetails({ project, onClose }) {
           {project.results.map(([value, description]) => <div key={value}><dt>{value}</dt><dd>{description}</dd></div>)}
         </dl>
         <h3>How it works</h3>
-        {project.implementation.map(text => <p key={text}>{text}</p>)}
+        {project.implementation.map(([label, text]) => (
+          <div className="feature" key={label}>
+            <h4>{label}</h4>
+            <p>{text}</p>
+          </div>
+        ))}
         <h3>Built with</h3>
         <p>{project.stack}</p>
         <GitHubLink repo={project.repo} />
