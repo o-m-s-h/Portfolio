@@ -1,0 +1,17 @@
+Earth texture credits
+
+Daytime surface
+NASA Scientific Visualization Studio, Blue Marble, visualization by Eric Sokolowsky
+https://science.nasa.gov/svs/blue-marble-a-seamless-image-mosaic-of-the-earth-wms/
+
+Nighttime lights
+NASA Earth Observatory, Black Marble 2016
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+Cloud coverage
+Contains modified EUMETSAT data
+Cloud map by Matt Eason, released under CC0 1.0
+https://github.com/matteason/live-cloud-maps
+https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg
+
+The globe uses local snapshots. Lighting and cloud motion are illustrative.

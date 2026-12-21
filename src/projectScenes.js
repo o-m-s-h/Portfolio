@@ -14,14 +14,14 @@ function plane(ctx, origin, right, down, draw) {
   ctx.restore()
 }
 
-const hues = { rag: 232, analyst: 171, scheduler: 18, chat: 272, ppe: 40 }
+const hues = { rag: 214, analyst: 179, scheduler: 199, chat: 239, ppe: 36 }
 const { PI, cos, sin } = Math
 const turn = PI * 2
 const clamp = t => Math.min(1, Math.max(0, t))
 const wave = t => sin(PI * clamp(t)) ** 2
 
 function brushes(ctx, hue) {
-  const tint = (light, alpha = 1, shift = 0) => `hsla(${hue + shift}, 95%, ${light}%, ${alpha})`
+  const tint = (light, alpha = 1, shift = 0) => `hsla(${hue + shift}, 61%, ${light}%, ${alpha})`
   function gradient(fill, stops) {
     stops.forEach((stop, i) => fill.addColorStop(i / (stops.length - 1), stop))
     return fill
@@ -69,11 +69,11 @@ function backdrop(hue) {
   const { line, linear, tint, gradient, dot, spark } = brushes(ctx, hue)
   let seed = 712
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  ctx.fillStyle = `hsl(${hue}, 65%, 9%)`
+  ctx.fillStyle = '#0e1829'
   ctx.fillRect(0, 0, 720, 370)
   for (const [x, y, radius, shift] of [[340, 190, 355, 0], [20, -170, 520, 20], [660, 490, 380, -12]]) {
     ctx.fillStyle = gradient(ctx.createRadialGradient(x, y, 0, x, y, radius),
-      [tint(58, .7, shift), tint(47, .25, shift), tint(40, 0, shift)])
+      [tint(49, .45, shift), tint(38, .18, shift), tint(35, 0, shift)])
     ctx.fillRect(0, 0, 720, 370)
   }
   for (let i = -9; i <= 9; i++) {
@@ -82,7 +82,7 @@ function backdrop(hue) {
     line([[0, y + 360], [720, y]], tint(85, .12), .75)
     for (let j = -9; j <= 9; j++) dot([360 + y - j * 39, 180 + (y + j * 39) / 2], 1, tint(92, .4))
   }
-  for (let i = 0; i < 2200; i++) {
+  for (let i = 0; i < 430; i++) {
     dot([720 * random(), 370 * random()], .3 + random() ** 5, tint(94, .1 + random() ** 4 * .55))
   }
   for (let i = 0; i < 4; i++) {

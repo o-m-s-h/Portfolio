@@ -4,19 +4,20 @@ import {
   Moon, Plus, Search, Sun, X,
 } from 'lucide-react'
 import logo from './monogram.svg'
-import Sculpture from './Sculpture'
+import Earth from './Earth'
+import { MotionButton } from './motion'
 import ProjectArt from './ProjectArt'
 import { email, github, projects } from './projects'
 
 const sections = ['Home', 'Projects', 'About', 'Contact']
 const skills = [
   ['Languages', 'Python, JavaScript, Java, SQL'],
-  ['AI & ML', 'PyTorch, LangGraph, LangChain, YOLOv8, OpenCV'],
-  ['Backend', 'FastAPI, Node.js, Express, WebSockets, Redis'],
-  ['Databases', 'PostgreSQL, MongoDB, ChromaDB, DuckDB, MySQL'],
+  ['Development', 'React, FastAPI, Node.js, Express, REST, WebSockets'],
+  ['AI & ML', 'PyTorch, LangGraph, LangChain, SentenceTransformers, YOLOv8, OpenCV'],
+  ['Data', 'PostgreSQL, Redis, MongoDB, ChromaDB, DuckDB, MySQL'],
 ]
 
-function Header() {
+function Header({ detailOpen }) {
   const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('Home')
@@ -45,7 +46,7 @@ function Header() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
-    document.querySelector('meta[name="theme-color"]').content = light ? '#fafafa' : '#0b0b0c'
+    document.querySelector('meta[name="theme-color"]').content = light ? '#fafbfc' : '#0a101a'
     try { localStorage.setItem('theme', light ? 'light' : 'dark') } catch {}
   }, [light])
 
@@ -69,6 +70,7 @@ function Header() {
           ))}
         </nav>
         <div className="nav-actions">
+          {detailOpen ? <span className="motion-placeholder" /> : <MotionButton />}
           <button className="icon" aria-label={'Switch to ' + (light ? 'dark' : 'light') + ' mode'} onClick={() => setLight(!light)}>
             {light ? <Moon /> : <Sun />}
           </button>
@@ -84,8 +86,8 @@ function Header() {
 
 function GitHubLink({ repo }) {
   return (
-    <a href={repo ? github + '/' + repo : github} className="btn outline" target="_blank" rel="noreferrer">
-      <Github size={19} />{repo ? 'View on GitHub' : 'GitHub'}
+    <a href={repo ? github + '/' + repo : github} className={repo ? 'repo' : 'btn outline'} target="_blank" rel="noreferrer">
+      <Github size={19} />GitHub
     </a>
   )
 }
@@ -94,14 +96,15 @@ function Intro() {
   return (
     <section className="hero" id="home" aria-labelledby="name">
       <div className="hero-copy">
-        <h1 id="name">Omkar<br />Shewalkar<span>.</span></h1>
-        <p>AI/ML engineer based in Hyderabad, India. <br />I build AI agents, search&nbsp;tools, and distributed&nbsp;systems.</p>
+        <h1 id="name">Omkar Shewalkar</h1>
+        <p className="role">Software development and applied AI</p>
+        <p className="intro">I’m a computer science student in Hyderabad, India. I build distributed systems and use machine learning for document search, data analysis, and computer vision.</p>
         <div className="actions">
           <a className="btn primary" href="#projects">View projects</a>
           <GitHubLink />
         </div>
       </div>
-      <Sculpture />
+      <Earth />
     </section>
   )
 }
@@ -149,7 +152,7 @@ function ProjectGallery({ onSelect }) {
   )
 }
 
-function Dialog({ children, onClose, className }) {
+function Dialog({ children, onClose, className, repo }) {
   const dialog = useRef(null)
   useLayoutEffect(() => {
     const element = dialog.current
@@ -161,7 +164,13 @@ function Dialog({ children, onClose, className }) {
     <dialog ref={dialog} className={className} aria-labelledby="dialog-title" onCancel={onClose}
       onClick={event => { if (event.target === dialog.current) onClose() }}>
       <div>
-        <button className="close icon" onClick={onClose} aria-label="Close"><X /></button>
+        <div className="dialog-controls">
+          {repo && <>
+            <GitHubLink repo={repo} />
+            <MotionButton />
+          </>}
+          <button className="close icon" onClick={onClose} aria-label="Close"><X /></button>
+        </div>
         {children}
       </div>
     </dialog>
@@ -170,8 +179,8 @@ function Dialog({ children, onClose, className }) {
 
 function ProjectDetails({ project, onClose }) {
   return (
-    <Dialog className="details" onClose={onClose}>
-      <ProjectArt id={project.id} detail />
+    <Dialog className="details" onClose={onClose} repo={project.repo}>
+      <ProjectArt id={project.id} />
       <div className="case-copy">
         <h2 id="dialog-title">{project.title}</h2>
         <p>{project.summary}</p>
@@ -188,7 +197,6 @@ function ProjectDetails({ project, onClose }) {
         ))}
         <h3>Built with</h3>
         <p>{project.stack}</p>
-        <GitHubLink repo={project.repo} />
       </div>
     </Dialog>
   )
@@ -197,20 +205,29 @@ function ProjectDetails({ project, onClose }) {
 function About() {
   return (
     <section className="section about" id="about" aria-labelledby="about-heading">
-      <div>
+      <div className="bio">
         <h2 id="about-heading">About me</h2>
-        <p>I’m studying computer science with a focus on AI and machine learning at Keshav Memorial Engineering College in Hyderabad.</p>
-        <p>I test my projects by asking what could go wrong. For my task scheduler, I crashed workers mid-job and checked for duplicate completions. For AI-RAG, I measured how often the chatbot found the right passage.</p>
-        <div id="education">
-          <h3>B.E. Computer Science Engineering <span>(AI & ML)</span></h3>
-          <p>2023–2027 <span>CGPA 8.34</span></p>
-        </div>
+        <p className="bio-intro">I’m interested in what it takes to make software dependable, from the way a backend handles a failed job to the evidence behind an AI-generated answer.</p>
+        <h3>Software development</h3>
+        <p>I work across the stack, building APIs in Python and Node.js and interfaces in React. My messaging app taught me how to keep a user’s online status consistent across multiple connections. In my task scheduler, I used Redis queues and worker leases so another worker could finish a job after a crash.</p>
+        <h3>AI and machine learning</h3>
+        <p>In my document search project, I tested how well the chatbot could find the passages it needed to answer a question. Adding keyword search and reranking the results improved retrieval precision by about 35% compared with vector search alone.</p>
+        <p>For PPEGuard, I trained a model to detect missing safety equipment. A single incident can span hundreds of video frames, so I grouped consecutive detections into one timestamped event that a reviewer can locate in the footage.</p>
       </div>
-      <div id="skills">
-        <h2>Toolkit</h2>
-        <dl>
-          {skills.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}
-        </dl>
+      <div className="background">
+        <div id="education">
+          <h3>Education</h3>
+          <p className="degree">B.E. in Computer Science Engineering</p>
+          <p>Artificial Intelligence and Machine Learning</p>
+          <p>Keshav Memorial Engineering College, Hyderabad</p>
+          <p className="education-meta">2023–2027 <span>CGPA 8.34</span></p>
+        </div>
+        <div id="skills">
+          <h3>Technical skills</h3>
+          <dl>
+            {skills.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}
+          </dl>
+        </div>
       </div>
     </section>
   )
@@ -245,7 +262,7 @@ function Contact({ openSearch }) {
     <footer className="section" id="contact">
       <div className="contact-main">
         <div>
-          <h2>Get in touch<span>.</span></h2>
+          <h2>Get in touch</h2>
           <div className="email">
             <a href={'mailto:' + email}>{email}</a>
             <button className="icon" onClick={copy} aria-label="Copy email" title="Copy email">
@@ -262,6 +279,7 @@ function Contact({ openSearch }) {
       <div className="footer-bar">
         <a href="#home">© {new Date().getFullYear()} Omkar Shewalkar</a>
         <LocalTime />
+        <a href="./earth/credits.txt" target="_blank" rel="noreferrer">Earth imagery credits</a>
         <button onClick={openSearch}>Quick navigation <kbd>Ctrl K</kbd></button>
       </div>
     </footer>
@@ -308,7 +326,7 @@ export default function App() {
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
-      <Header />
+      <Header detailOpen={Boolean(modal && modal !== 'search')} />
       <main className="wrap" id="main">
         <Intro />
         <ProjectGallery onSelect={setModal} />
