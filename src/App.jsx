@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  Check, Copy, Github, Globe2, LayoutGrid, List, Mail, Menu,
+  Check, Copy, Github, Globe2, Mail, Menu,
   Moon, Plus, Search, Sun, X,
 } from 'lucide-react'
 import logo from './monogram.svg'
@@ -103,41 +103,46 @@ function Intro({ light }) {
   )
 }
 
-function ProjectGallery({ onSelect }) {
+// Match standalone figures, leaving names like YOLOv8 and AES-256-GCM intact.
+const figure = /((?<!\S)\d+(?:[.,–]\d+)*[%+]?)/
+
+function ProjectPoints({ points }) {
+  return (
+    <ul className="project-points">
+      {points.map(point => (
+        <li key={point}>
+          {point.split(figure).map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ProjectList({ onSelect }) {
   const [category, setCategory] = useState('All')
-  const [list, setList] = useState(false)
   const visible = projects.filter(project => category === 'All' || category === project.category)
   return (
     <section id="projects" className="section" aria-labelledby="work-title">
       <div className="work-header">
         <h2 id="work-title">Selected projects</h2>
-        <div className="controls">
-          <div className="filters" role="group" aria-label="Filter projects">
-            {['All', 'AI & ML', 'Systems'].map(filter => (
-              <button key={filter} aria-pressed={category === filter} onClick={() => setCategory(filter)}>{filter}</button>
-            ))}
-          </div>
-          <div className="layouts" role="group" aria-label="Project layout">
-            <button className="icon" aria-label="Grid view" aria-pressed={!list} onClick={() => setList(false)}><LayoutGrid /></button>
-            <button className="icon" aria-label="List view" aria-pressed={list} onClick={() => setList(true)}><List /></button>
-          </div>
+        <div className="filters" role="group" aria-label="Filter projects">
+          {['All', 'AI & ML', 'Systems'].map(filter => (
+            <button key={filter} aria-pressed={category === filter} onClick={() => setCategory(filter)}>{filter}</button>
+          ))}
         </div>
       </div>
       <span role="status" className="sr-only">{visible.length} projects</span>
-      <div className={list ? 'projects list' : 'projects grid'}>
+      <div className="projects">
         {visible.map(project => (
-          <article key={project.id} className="project">
+          <article key={project.id} className="project" aria-labelledby={project.id + '-title'}>
             <ProjectArt id={project.id} />
-            <div>
-              <h3>
-                <button onClick={() => onSelect(project)} aria-haspopup="dialog" aria-label={'View ' + project.title + ' details'}>
-                  {project.title}<Plus aria-hidden="true" />
-                </button>
-              </h3>
-              <p>{project.summary}</p>
-              <div className="project-result">
-                <strong>{project.results[0][0]}</strong> {project.results[0][1]}
-              </div>
+            <div className="project-copy">
+              <h3 id={project.id + '-title'}>{project.title}</h3>
+              <ProjectPoints points={project.highlights} />
+              <button className="btn outline know-more" onClick={() => onSelect(project)}
+                aria-haspopup="dialog" aria-label={'Know more about ' + project.title}>
+                Know more <Plus size={17} aria-hidden="true" />
+              </button>
             </div>
           </article>
         ))}
@@ -178,19 +183,14 @@ function ProjectDetails({ project, onClose }) {
       <div className="case-copy">
         <h2 id="dialog-title">{project.title}</h2>
         <p>{project.summary}</p>
-        <h3>Test results</h3>
-        <dl>
-          {project.results.map(([value, description]) => <div key={value}><dt>{value}</dt><dd>{description}</dd></div>)}
-        </dl>
-        <h3>How it works</h3>
-        {project.implementation.map(([label, text]) => (
-          <div className="feature" key={label}>
-            <h4>{label}</h4>
-            <p>{text}</p>
-          </div>
-        ))}
-        <h3>Built with</h3>
+        <h3>Measurable impact</h3>
+        <ProjectPoints points={project.results} />
+        <h3>Technical implementation</h3>
+        <ProjectPoints points={project.implementation} />
+        <h3>Tech stack</h3>
         <p>{project.stack}</p>
+        <h3>Skills</h3>
+        <p>{project.skills}</p>
       </div>
     </Dialog>
   )
@@ -331,7 +331,7 @@ export default function App() {
       <Header detailOpen={Boolean(modal && modal !== 'search')} light={light} onToggleTheme={() => setLight(!light)} />
       <main className="wrap" id="main">
         <Intro light={light} />
-        <ProjectGallery onSelect={setModal} />
+        <ProjectList onSelect={setModal} />
         <About />
         <Contact openSearch={() => setModal('search')} />
       </main>
