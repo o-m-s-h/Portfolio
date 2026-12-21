@@ -124,12 +124,22 @@ h1 {
   margin-top: 13px;
   font-weight: 450;
 }
-.intro {
+.intro, .ambition {
   font-size: clamp(16px, 1.27vw, 18px);
   max-width: 49ch;
-  margin-block: 22px 32px;
+}
+.intro {
+  margin-top: 22px;
   line-height: 1.7;
   text-wrap: pretty;
+}
+.ambition {
+  color: var(--fg);
+  font-weight: 480;
+  letter-spacing: -.012em;
+  margin-block: 16px 28px;
+  line-height: 1.55;
+  text-wrap: balance;
 }
 .actions { gap: 14px }
 .btn {
@@ -321,7 +331,8 @@ dialog[open] { animation: enter .25s ease-out }
   .hero { min-height: 430px; grid-template-columns: 55% 45%; padding-block: 28px }
   .hero h1 { font-size: 5.55vw }
   .hero .role { font-size: 2.22vw }
-  .intro { max-width: 95%; margin-block: 15px 22px }
+  .intro { max-width: 95%; margin-top: 15px }
+  .ambition { margin-block: 12px 22px }
   .btn { height: 46px; padding-inline: 20px }
   .about { gap: 6%; padding-block: 60px }
   dl > div { grid-template-columns: 1fr; gap: 5px; padding-block: 12px }
@@ -339,7 +350,7 @@ dialog[open] { animation: enter .25s ease-out }
   .hero { grid-template-columns: 1fr; padding-block: 48px 24px; gap: 14px }
   .hero h1 { font-size: min(10.2vw, 58px) }
   .hero .role { font-size: clamp(17px, 4.7vw, 22px); margin-top: 10px }
-  .intro { font-size: 16px; max-width: 50ch; margin-block: 18px 24px }
+  .intro { max-width: 50ch; margin-top: 18px }
   .earth { width: min(100%, 385px); justify-self: center }
   .work-header { align-items: flex-start; flex-direction: column; gap: 17px; margin-bottom: 20px }
   .controls { width: 100%; justify-content: space-between; gap: 4px }

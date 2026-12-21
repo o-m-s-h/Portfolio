@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createEarth, loadMaps } from './earthRenderer'
 import { useCanvasAnimation } from './motion'
 
 const initial = { longitude: 1.34, latitude: .28, drift: 0 }
 
-export default function Earth() {
+export default function Earth({ light }) {
   const canvas = useRef(null)
   const scene = useRef(null)
   const pose = useRef({ ...initial })
@@ -41,13 +41,18 @@ export default function Earth() {
     }
   }, [])
 
+  // Repaint the same view when the theme changes, even with motion paused.
+  useLayoutEffect(() => {
+    scene.current?.draw(pose.current, light)
+  }, [light])
+
   const paused = useCanvasAnimation(canvas, delta => {
     const state = pose.current
     if (!drag.current) {
       state.longitude -= delta * .000082
       state.drift -= delta * .0000011
     }
-    scene.current?.draw(state.longitude, state.latitude, state.drift)
+    scene.current?.draw(state, light)
   }, ready)
 
   const interactive = ready && !paused
@@ -80,7 +85,7 @@ export default function Earth() {
 
   return (
     <div className="earth">
-      {!ready && <img src="./earth/globe.webp" alt="Earth viewed from space, centered on India" />}
+      {!ready && <img src={light ? './earth/globe.webp' : './earth/globe-dark.webp'} alt="Earth viewed from space, centered on India" />}
       <canvas ref={canvas} role="img" aria-hidden={!ready} tabIndex={interactive ? 0 : -1}
         className={interactive ? 'interactive' : ''}
         aria-label={interactive ? 'Rotating Earth. Drag or use arrow keys to rotate. Press Home to reset.' : 'Earth viewed from space'}

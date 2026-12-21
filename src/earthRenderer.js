@@ -12,6 +12,7 @@ const fragment = `#version 300 es
   precision highp float;
   in vec2 point;
   uniform vec3 angles;
+  uniform bool atmosphere;
   uniform sampler2D surface;
   uniform sampler2D night;
   uniform sampler2D clouds;
@@ -36,10 +37,14 @@ const fragment = `#version 300 es
     float aa = fwidth(r);
     vec3 sun = normalize(vec3(-.84, .56, .34));
     float litEdge = smoothstep(-.66, .94, dot(point, sun.xy));
-    float outside = max(0., r - 1.);
-    float halo = (.38 * exp(-98. * outside) + .10 * exp(-22. * outside)) * (.14 + litEdge);
-    if (r > 1. + aa) {
-      pixel = vec4(.22, .56, 1., halo);
+    float edge = atmosphere ? 1. + aa : 1.;
+    float halo = 0.;
+    if (atmosphere) {
+      float outside = max(0., r - 1.);
+      halo = (.38 * exp(-98. * outside) + .10 * exp(-22. * outside)) * (.14 + litEdge);
+    }
+    if (r >= edge) {
+      pixel = atmosphere ? vec4(.22, .56, 1., halo) : vec4(0.);
       return;
     }
 
@@ -69,11 +74,11 @@ const fragment = `#version 300 es
     dark += vec3(1., .74, .4) * smoothstep(.13, .7, lights.r) * .75;
     dark += vec3(.012, .033, .066) + .022 * cover;
     vec3 color = mix(dark, day, daylight);
-    float rim = 1. - normal.z;
+    float rim = atmosphere ? 1. - normal.z : 0.;
     color += vec3(.075, .20, .4) * daylight * (.24 + rim * rim);
     color = mix(color, vec3(.25, .59, 1.), pow(rim, 3.2) * (.15 + .79 * litEdge));
     color += vec3(.7, .85, 1.) * pow(rim, 12.) * (.12 + .8 * litEdge);
-    float alpha = mix(1., halo, smoothstep(1. - aa, 1. + aa, r));
+    float alpha = mix(1., halo, smoothstep(1. - aa, edge, r));
     pixel = vec4(color, alpha);
   }`
 
@@ -106,6 +111,7 @@ export function createEarth(canvas, maps) {
   }
   gl.useProgram(program)
   const angles = gl.getUniformLocation(program, 'angles')
+  const atmosphere = gl.getUniformLocation(program, 'atmosphere')
   const textures = ['surface', 'night', 'clouds'].map((name, index) => {
     const texture = gl.createTexture()
     gl.activeTexture(gl.TEXTURE0 + index)
@@ -118,9 +124,10 @@ export function createEarth(canvas, maps) {
     return texture
   })
   return {
-    draw(longitude, latitude, drift) {
+    draw({ longitude, latitude, drift }, showAtmosphere) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform3f(angles, longitude, latitude, drift)
+      gl.uniform1i(atmosphere, showAtmosphere)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     dispose() {

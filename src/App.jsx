@@ -17,8 +17,7 @@ const skills = [
   ['Data', 'PostgreSQL, Redis, MongoDB, ChromaDB, DuckDB, MySQL'],
 ]
 
-function Header({ detailOpen }) {
-  const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
+function Header({ detailOpen, light, onToggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('Home')
   const menuButton = useRef(null)
@@ -44,12 +43,6 @@ function Header({ detailOpen }) {
     }
   }, [])
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = light ? 'light' : 'dark'
-    document.querySelector('meta[name="theme-color"]').content = light ? '#fafbfc' : '#0a101a'
-    try { localStorage.setItem('theme', light ? 'light' : 'dark') } catch {}
-  }, [light])
-
   return (
     <header className="header" onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
@@ -71,7 +64,7 @@ function Header({ detailOpen }) {
         </nav>
         <div className="nav-actions">
           {detailOpen ? <span className="motion-placeholder" /> : <MotionButton />}
-          <button className="icon" aria-label={'Switch to ' + (light ? 'dark' : 'light') + ' mode'} onClick={() => setLight(!light)}>
+          <button className="icon" aria-label={'Switch to ' + (light ? 'dark' : 'light') + ' mode'} onClick={onToggleTheme}>
             {light ? <Moon /> : <Sun />}
           </button>
           <button className="icon menu" ref={menuButton} aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -92,19 +85,20 @@ function GitHubLink({ repo }) {
   )
 }
 
-function Intro() {
+function Intro({ light }) {
   return (
     <section className="hero" id="home" aria-labelledby="name">
       <div className="hero-copy">
         <h1 id="name">Omkar Shewalkar</h1>
         <p className="role">Software development and applied AI</p>
         <p className="intro">I’m a computer science student in Hyderabad, India. I build distributed systems and use machine learning for document search, data analysis, and computer vision.</p>
+        <p className="ambition">I want to build software people use every&nbsp;day, in every&nbsp;country that turns into view.</p>
         <div className="actions">
           <a className="btn primary" href="#projects">View projects</a>
           <GitHubLink />
         </div>
       </div>
-      <Earth />
+      <Earth light={light} />
     </section>
   )
 }
@@ -311,8 +305,16 @@ function QuickSearch({ onClose, onSelect }) {
 }
 
 export default function App() {
+  const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
   const [modal, setModal] = useState(null)
   const close = () => setModal(null)
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = light ? 'light' : 'dark'
+    document.querySelector('meta[name="theme-color"]').content = light ? '#fafbfc' : '#0a101a'
+    try { localStorage.setItem('theme', light ? 'light' : 'dark') } catch {}
+  }, [light])
+
   useEffect(() => {
     function shortcut(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -326,9 +328,9 @@ export default function App() {
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
-      <Header detailOpen={Boolean(modal && modal !== 'search')} />
+      <Header detailOpen={Boolean(modal && modal !== 'search')} light={light} onToggleTheme={() => setLight(!light)} />
       <main className="wrap" id="main">
-        <Intro />
+        <Intro light={light} />
         <ProjectGallery onSelect={setModal} />
         <About />
         <Contact openSearch={() => setModal('search')} />
