@@ -41,10 +41,10 @@ const fragment = `#version 300 es
     float halo = 0.;
     if (atmosphere) {
       float outside = max(0., r - 1.);
-      halo = (.38 * exp(-98. * outside) + .10 * exp(-22. * outside)) * (.14 + litEdge);
+      halo = (.25 * exp(-98. * outside) + .09 * exp(-22. * outside)) * (.14 + litEdge);
     }
     if (r >= edge) {
-      pixel = atmosphere ? vec4(.22, .56, 1., halo) : vec4(0.);
+      pixel = atmosphere ? vec4(.22, .51, .48, halo) : vec4(0.);
       return;
     }
 
@@ -56,8 +56,9 @@ const fragment = `#version 300 es
     vec3 ground = texture(surface, uv).rgb;
     vec3 lights = texture(night, uv).rgb;
     float sea = smoothstep(.01, .105, ground.b - ground.r);
-    vec3 water = vec3(.022, .135, .31) + ground * vec3(.22, .43, .63);
-    ground = mix(ground * vec3(.91, .96, 1.03), water, sea);
+    vec3 water = vec3(.018, .15, .21) + ground * vec3(.24, .52, .48);
+    water.g += ground.b * .14;
+    ground = mix(ground * vec3(1.12, 1.02, .79), water, sea);
 
     // Sample the cloud shell at a slightly greater radius for limb parallax.
     vec3 shell = vec3(point, sqrt(max(0., 1.009 - r * r)));
@@ -68,16 +69,16 @@ const fragment = `#version 300 es
     float shadow = texture(clouds, weather + vec2(-.0013, -.001)).r;
     float glint = pow(max(0., dot(normal, normalize(sun + vec3(0., 0., 1.)))), 52.);
     ground *= 1. - .29 * shadow * polar;
-    ground += vec3(.42, .5, .62) * glint * sea;
-    vec3 day = mix(ground, vec3(.93, .966, 1.), cover * .91) * (.25 + .85 * diffuse);
-    vec3 dark = lights * vec3(1.02, .93, .81) * (1. - .45 * cover);
-    dark += vec3(1., .74, .4) * smoothstep(.13, .7, lights.r) * .75;
-    dark += vec3(.012, .033, .066) + .022 * cover;
+    ground += vec3(.65, .6, .47) * glint * sea;
+    vec3 day = mix(ground, vec3(1., .97, .88), cover * .91) * (.24 + .85 * diffuse);
+    vec3 dark = lights * vec3(1.18, .96, .69) * (1. - .45 * cover);
+    dark += vec3(1., .69, .32) * smoothstep(.10, .65, lights.r) * .89;
+    dark += vec3(.008, .048, .055) + .023 * cover;
     vec3 color = mix(dark, day, daylight);
     float rim = atmosphere ? 1. - normal.z : 0.;
-    color += vec3(.075, .20, .4) * daylight * (.24 + rim * rim);
-    color = mix(color, vec3(.25, .59, 1.), pow(rim, 3.2) * (.15 + .79 * litEdge));
-    color += vec3(.7, .85, 1.) * pow(rim, 12.) * (.12 + .8 * litEdge);
+    color += vec3(.03, .13, .14) * daylight * (.24 + rim * rim);
+    color = mix(color, vec3(.49, .8, .77), pow(rim, 3.2) * (.15 + .6 * litEdge));
+    color += vec3(.99, .94, .8) * pow(rim, 12.) * (.1 + .55 * litEdge);
     float alpha = mix(1., halo, smoothstep(1. - aa, edge, r));
     pixel = vec4(color, alpha);
   }`

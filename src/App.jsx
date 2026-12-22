@@ -3,9 +3,8 @@ import {
   Check, Copy, Github, Globe2, Mail, Menu,
   Moon, Plus, Search, Sun, X,
 } from 'lucide-react'
-import logo from './monogram.svg'
 import Earth from './Earth'
-import { MotionButton } from './motion'
+import { MotionButton, useIntro, useReveals } from './motion'
 import ProjectArt from './ProjectArt'
 import { email, github, projects } from './projects'
 
@@ -16,6 +15,10 @@ const skills = [
   ['AI & ML', 'PyTorch, LangGraph, LangChain, SentenceTransformers, YOLOv8, OpenCV'],
   ['Data', 'PostgreSQL, Redis, MongoDB, ChromaDB, DuckDB, MySQL'],
 ]
+
+function LinkText({ children }) {
+  return <span className="roll"><span>{children}</span></span>
+}
 
 function Header({ detailOpen, light, onToggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -53,13 +56,11 @@ function Header({ detailOpen, light, onToggleTheme }) {
       if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
     }}>
       <div className="wrap bar">
-        <a href="#home" className="brand" aria-label="Omkar Shewalkar, home" onClick={() => setMenuOpen(false)}>
-          <img src={logo} alt="" />
-        </a>
+        <a href="#home" className="brand" aria-label="Omkar Shewalkar, home" onClick={() => setMenuOpen(false)} />
         <nav ref={nav} aria-label="Main" id="nav" className={menuOpen ? 'open' : ''}>
           {sections.map(label => (
             <a key={label} href={'#' + label.toLowerCase()} aria-current={active === label ? 'location' : undefined}
-              onClick={() => setMenuOpen(false)}>{label}</a>
+              onClick={() => setMenuOpen(false)}><LinkText>{label}</LinkText></a>
           ))}
         </nav>
         <div className="nav-actions">
@@ -80,25 +81,34 @@ function Header({ detailOpen, light, onToggleTheme }) {
 function GitHubLink({ repo }) {
   return (
     <a href={repo ? github + '/' + repo : github} className={repo ? 'repo' : 'btn outline'} target="_blank" rel="noreferrer">
-      <Github size={19} />GitHub
+      <Github size={19} /><LinkText>GitHub</LinkText>
     </a>
   )
 }
 
 function Intro({ light }) {
+  const { copy, stage } = useIntro()
+
   return (
     <section className="hero" id="home" aria-labelledby="name">
-      <div className="hero-copy">
-        <h1 id="name">Omkar Shewalkar</h1>
-        <p className="role">Software development and applied AI</p>
+      <div ref={copy} className="hero-copy" data-reveal={stage}>
+        <h1 id="name" aria-label="Omkar Shewalkar">
+          {['Omkar', 'Shewalkar'].map((word, index) => (
+            <span key={word} aria-hidden="true" className="name-line">
+              {index > 0 && ' '}
+              {[...word].map((letter, i) => <span key={i} style={{ '--index': i }}>{letter}</span>)}
+            </span>
+          ))}
+        </h1>
+        <p className="role">Software development &amp; applied AI</p>
         <p className="intro">I’m a computer science student in Hyderabad, India. I build distributed systems and use machine learning for document search, data analysis, and computer vision.</p>
         <p className="ambition">I want to build software people use every&nbsp;day, in every&nbsp;country that turns into view.</p>
         <div className="actions">
-          <a className="btn primary" href="#projects">View projects</a>
+          <a className="btn primary" href="#projects"><LinkText>View projects</LinkText></a>
           <GitHubLink />
         </div>
       </div>
-      <Earth light={light} />
+      <Earth light={light} active={stage === 'done'} />
     </section>
   )
 }
@@ -120,10 +130,11 @@ function ProjectPoints({ points }) {
 
 function ProjectList({ onSelect }) {
   const [category, setCategory] = useState('All')
+  const ref = useReveals(category)
   const visible = projects.filter(project => category === 'All' || category === project.category)
   return (
-    <section id="projects" className="section" aria-labelledby="work-title">
-      <div className="work-header">
+    <section ref={ref} id="projects" className="section" aria-labelledby="work-title">
+      <div className="work-header" data-reveal="">
         <h2 id="work-title">Selected projects</h2>
         <div className="filters" role="group" aria-label="Filter projects">
           {['All', 'AI & ML', 'Systems'].map(filter => (
@@ -136,12 +147,12 @@ function ProjectList({ onSelect }) {
         {visible.map(project => (
           <article key={project.id} className="project" aria-labelledby={project.id + '-title'}>
             <ProjectArt id={project.id} />
-            <div className="project-copy">
+            <div className="project-copy" data-reveal="">
               <h3 id={project.id + '-title'}>{project.title}</h3>
               <ProjectPoints points={project.highlights} />
               <button className="btn outline know-more" onClick={() => onSelect(project)}
                 aria-haspopup="dialog" aria-label={'Know more about ' + project.title}>
-                Know more <Plus size={17} aria-hidden="true" />
+                <LinkText>Know more</LinkText> <Plus size={17} aria-hidden="true" />
               </button>
             </div>
           </article>
@@ -197,26 +208,33 @@ function ProjectDetails({ project, onClose }) {
 }
 
 function About() {
+  const ref = useReveals()
   return (
-    <section className="section about" id="about" aria-labelledby="about-heading">
+    <section ref={ref} className="section about" id="about" aria-labelledby="about-heading">
       <div className="bio">
-        <h2 id="about-heading">About me</h2>
-        <p className="bio-intro">I’m interested in what it takes to make software dependable, from the way a backend handles a failed job to the evidence behind an AI-generated answer.</p>
-        <h3>Software development</h3>
-        <p>I work across the stack, building APIs in Python and Node.js and interfaces in React. My messaging app taught me how to keep a user’s online status consistent across multiple connections. In my task scheduler, I used Redis queues and worker leases so another worker could finish a job after a crash.</p>
-        <h3>AI and machine learning</h3>
-        <p>In my document search project, I tested how well the chatbot could find the passages it needed to answer a question. Adding keyword search and reranking the results improved retrieval precision by about 35% compared with vector search alone.</p>
-        <p>For PPEGuard, I trained a model to detect missing safety equipment. A single incident can span hundreds of video frames, so I grouped consecutive detections into one timestamped event that a reviewer can locate in the footage.</p>
+        <div data-reveal="">
+          <h2 id="about-heading">About me</h2>
+          <p className="bio-intro">I’m interested in what it takes to make software dependable, from the way a backend handles a failed job to the evidence behind an AI-generated answer.</p>
+        </div>
+        <div data-reveal="">
+          <h3>Software development</h3>
+          <p>I work across the stack, building APIs in Python and Node.js and interfaces in React. My messaging app taught me how to keep a user’s online status consistent across multiple connections. In my task scheduler, I used Redis queues and worker leases so another worker could finish a job after a crash.</p>
+        </div>
+        <div data-reveal="">
+          <h3>AI and machine learning</h3>
+          <p>In my document search project, I tested how well the chatbot could find the passages it needed to answer a question. Adding keyword search and reranking the results improved retrieval precision by about 35% compared with vector search alone.</p>
+          <p>For PPEGuard, I trained a model to detect missing safety equipment. A single incident can span hundreds of video frames, so I grouped consecutive detections into one timestamped event that a reviewer can locate in the footage.</p>
+        </div>
       </div>
       <div className="background">
-        <div id="education">
+        <div id="education" data-reveal="">
           <h3>Education</h3>
           <p className="degree">B.E. in Computer Science Engineering</p>
           <p>Artificial Intelligence and Machine Learning</p>
           <p>Keshav Memorial Engineering College, Hyderabad</p>
           <p className="education-meta">2023–2027 <span>CGPA 8.34</span></p>
         </div>
-        <div id="skills">
+        <div id="skills" data-reveal="">
           <h3>Technical skills</h3>
           <dl>
             {skills.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}
@@ -238,6 +256,7 @@ function LocalTime() {
 }
 
 function Contact({ openSearch }) {
+  const ref = useReveals()
   const [status, setStatus] = useState('')
   useEffect(() => {
     if (!status) return
@@ -253,8 +272,8 @@ function Contact({ openSearch }) {
     }
   }
   return (
-    <footer className="section" id="contact">
-      <div className="contact-main">
+    <footer ref={ref} className="section" id="contact">
+      <div className="contact-main" data-reveal="">
         <div>
           <h2>Get in touch</h2>
           <div className="email">
@@ -266,7 +285,7 @@ function Contact({ openSearch }) {
           </div>
         </div>
         <div className="actions">
-          <a className="btn primary" href={'mailto:' + email}><Mail size={19} /> Email me</a>
+          <a className="btn primary" href={'mailto:' + email}><Mail size={19} /><LinkText>Email me</LinkText></a>
           <GitHubLink />
         </div>
       </div>
@@ -311,7 +330,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
-    document.querySelector('meta[name="theme-color"]').content = light ? '#fafbfc' : '#0a101a'
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
     try { localStorage.setItem('theme', light ? 'light' : 'dark') } catch {}
   }, [light])
 

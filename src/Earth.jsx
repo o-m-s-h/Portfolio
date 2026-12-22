@@ -4,14 +4,45 @@ import { useCanvasAnimation } from './motion'
 
 const initial = { longitude: 1.34, latitude: .28, drift: 0 }
 
-export default function Earth({ light }) {
+// A fixed sky behind the moving globe. Batch the stars by brightness.
+function starPaths() {
+  let seed = 867
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  const paths = ['', '', '']
+  for (let i = 0; i < 780; i++) {
+    const level = Math.floor(random() ** 3 * paths.length)
+    paths[level] += `M${Math.floor(random() * 1200)} ${Math.floor(random() * 800)}h.01`
+  }
+  return paths
+}
+const stars = starPaths()
+
+function Orbit({ front }) {
+  return (
+    <svg className="orbit" viewBox="-400 -300 800 600" aria-hidden="true">
+      <g transform="rotate(-28)" fill="none" stroke="currentColor">
+        {front ? <>
+          <path d="M-360 0A360 155 0 0 0 360 0" opacity=".56" strokeWidth=".8" />
+          <circle cx="-302" cy="84.36" r="4" fill="currentColor" />
+        </> : <>
+          <path d="M-360 0A360 155 0 0 1 360 0" opacity=".36" strokeWidth=".8" />
+          <circle cx="301" cy="-85" r="2.5" fill="currentColor" />
+        </>}
+      </g>
+    </svg>
+  )
+}
+
+export default function Earth({ light, active }) {
   const canvas = useRef(null)
   const scene = useRef(null)
   const pose = useRef({ ...initial })
   const drag = useRef(null)
   const [ready, setReady] = useState(false)
+  const [painted, setPainted] = useState(false)
 
   useEffect(() => {
+    if (!active) return
     const surface = canvas.current
     let disposed = false
     const maps = loadMaps()
@@ -28,6 +59,7 @@ export default function Earth({ light }) {
     function lost(event) {
       event.preventDefault()
       scene.current = null
+      setPainted(false)
       setReady(false)
     }
     surface.addEventListener('webglcontextlost', lost)
@@ -39,7 +71,7 @@ export default function Earth({ light }) {
       surface.removeEventListener('webglcontextrestored', init)
       scene.current?.dispose()
     }
-  }, [])
+  }, [active])
 
   // Repaint the same view when the theme changes, even with motion paused.
   useLayoutEffect(() => {
@@ -53,9 +85,10 @@ export default function Earth({ light }) {
       state.drift -= delta * .0000011
     }
     scene.current?.draw(state, light)
+    if (!painted && scene.current) setPainted(true)
   }, ready)
 
-  const interactive = ready && !paused
+  const interactive = painted && !paused
   function rotate(dx, dy) {
     const state = pose.current
     state.longitude -= dx
@@ -85,12 +118,17 @@ export default function Earth({ light }) {
 
   return (
     <div className="earth">
-      {!ready && <img src={light ? './earth/globe.webp' : './earth/globe-dark.webp'} alt="Earth viewed from space, centered on India" />}
-      <canvas ref={canvas} role="img" aria-hidden={!ready} tabIndex={interactive ? 0 : -1}
+      <svg className="sky" viewBox="0 0 1200 800" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+        {stars.map((d, i) => <path key={i} d={d} opacity={.38 + i * .18} strokeWidth={1 + i * .65} />)}
+      </svg>
+      <Orbit />
+      {!painted && <img src={light ? './earth/globe.webp' : './earth/globe-dark.webp'} alt="Earth viewed from space, centered on India" />}
+      <canvas ref={canvas} role="img" aria-hidden={!painted} tabIndex={interactive ? 0 : -1}
         className={interactive ? 'interactive' : ''}
         aria-label={interactive ? 'Rotating Earth. Drag or use arrow keys to rotate. Press Home to reset.' : 'Earth viewed from space'}
         onPointerDown={start} onPointerMove={move} onLostPointerCapture={() => { drag.current = null }}
         onKeyDown={keydown} />
+      <Orbit front />
     </div>
   )
 }

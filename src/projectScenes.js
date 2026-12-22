@@ -14,14 +14,14 @@ function plane(ctx, origin, right, down, draw) {
   ctx.restore()
 }
 
-const hues = { rag: 214, analyst: 179, scheduler: 199, chat: 239, ppe: 36 }
+const hues = { rag: 158, analyst: 38, chat: 343, scheduler: 191, ppe: 23 }
 const { PI, cos, sin } = Math
 const turn = PI * 2
 const clamp = t => Math.min(1, Math.max(0, t))
 const wave = t => sin(PI * clamp(t)) ** 2
 
 function brushes(ctx, hue) {
-  const tint = (light, alpha = 1, shift = 0) => `hsla(${hue + shift}, 61%, ${light}%, ${alpha})`
+  const tint = (light, alpha = 1, shift = 0) => `hsla(${hue + shift}, 45%, ${light}%, ${alpha})`
   function gradient(fill, stops) {
     stops.forEach((stop, i) => fill.addColorStop(i / (stops.length - 1), stop))
     return fill
@@ -59,41 +59,39 @@ function brushes(ctx, hue) {
   return { ctx, tint, linear, gradient, line, dot, halo, spark }
 }
 
-// Draw the fine grid and circuit traces once, independently of the moving geometry.
+// Cache the engraved curves and fine grain independently of the moving geometry.
 function backdrop(hue) {
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 555
   const ctx = canvas.getContext('2d')
   ctx.scale(1.5, 1.5)
-  const { line, linear, tint, gradient, dot, spark } = brushes(ctx, hue)
+  const { linear, tint, gradient, dot } = brushes(ctx, hue)
   let seed = 712
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  ctx.fillStyle = '#0e1829'
+  ctx.fillStyle = linear([0, 0], [720, 370], tint(15), tint(8), tint(13))
   ctx.fillRect(0, 0, 720, 370)
-  for (const [x, y, radius, shift] of [[340, 190, 355, 0], [20, -170, 520, 20], [660, 490, 380, -12]]) {
+  for (const [x, y, radius, shift] of [[340, 190, 285, 0], [20, -170, 520, 8], [660, 490, 380, -12]]) {
     ctx.fillStyle = gradient(ctx.createRadialGradient(x, y, 0, x, y, radius),
-      [tint(49, .45, shift), tint(38, .18, shift), tint(35, 0, shift)])
+      [tint(48, .36, shift), tint(38, .15, shift), tint(35, 0, shift)])
     ctx.fillRect(0, 0, 720, 370)
   }
-  for (let i = -9; i <= 9; i++) {
-    const y = 39 * i
-    line([[0, y], [720, y + 360]], tint(85, .12), .75)
-    line([[0, y + 360], [720, y]], tint(85, .12), .75)
-    for (let j = -9; j <= 9; j++) dot([360 + y - j * 39, 180 + (y + j * 39) / 2], 1, tint(92, .4))
-  }
-  for (let i = 0; i < 430; i++) {
-    dot([720 * random(), 370 * random()], .3 + random() ** 5, tint(94, .1 + random() ** 4 * .55))
-  }
-  for (let i = 0; i < 4; i++) {
-    const offset = i * 18
-    for (const s of [1, -1]) {
-      const start = [360 + s * 370, 185 + s * (55 - offset)]
-      const end = [360 + s * (200 + i * 10), 185 + s * (85 - offset)]
-      line([start, [360 + s * 255, 185 + s * (112 - offset)], end],
-        linear(start, end, tint(70, .07), tint(79, .87)), 1.15)
-      spark(end, 1.4)
+  ctx.lineWidth = .8
+  for (const side of [1, -1]) {
+    ctx.save()
+    ctx.translate(360, 185)
+    ctx.scale(side, side)
+    ctx.strokeStyle = linear([-350, -150], [-50, 110], tint(85, .08), tint(92, .32), tint(85, 0))
+    for (let i = 0; i < 24; i++) {
+      ctx.beginPath()
+      ctx.moveTo(-410, -140 + i * 10)
+      ctx.bezierCurveTo(-180, -165 + i * 18, -285 + i * 10, 235, 130, 230)
+      ctx.stroke()
     }
+    ctx.restore()
+  }
+  for (let i = 0; i < 1200; i++) {
+    dot([720 * random(), 370 * random()], .35 + random() ** 8, tint(94, .07 + random() ** 6 * .45))
   }
   return canvas
 }
@@ -176,7 +174,7 @@ function chart(art, t, yaw, tilt) {
       line([project(x + k, base, z + 18), project(x + k, base - height, z + 18)], tint(88, .38), .75)
     }
   }
-  line(tips, '#d9fff7', 2)
+  line(tips, tint(94), 2)
   tips.forEach((point, i) => {
     dot(point, 5, 'white')
     dot(point, 3.5, tint(44))
