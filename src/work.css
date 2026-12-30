@@ -1,0 +1,228 @@
+#projects {
+  padding-block: clamp(44px, 3.45vw, 62px) 0;
+  background: linear-gradient(var(--paper), var(--work) 780px);
+}
+.work-header, .filters { display: flex; align-items: center }
+.work-header { justify-content: space-between; gap: 16px; padding-bottom: clamp(28px, 2.6vw, 42px) }
+#work-title { outline: none }
+#work-title sup {
+  position: relative;
+  top: .3em;
+  margin-left: 13px;
+  color: var(--muted);
+  font: 13px var(--mono);
+  vertical-align: top;
+  letter-spacing: normal;
+}
+.filters { gap: 33px }
+.filters button { position: relative; color: var(--muted); font-size: 14px; padding-block: 12px }
+.filters button[aria-pressed=true] { color: var(--ink) }
+.filters button:hover { color: var(--accent) }
+.project {
+  display: grid;
+  grid-template-columns: 52% 41%;
+  gap: 7%;
+  align-items: center;
+  padding-block: clamp(50px, 5vw, 84px);
+}
+.project:first-child { padding-top: 0 }
+.project + .project { border-top: 1px solid var(--line) }
+.project:nth-child(even) { grid-template-columns: 41% 52% }
+.project:nth-child(even) .simulation { grid-area: 1 / 2 }
+.index { color: var(--muted) }
+.index span { margin-inline: 7px; color: var(--accent) }
+.project-copy h3 {
+  font-size: clamp(39px, 3.6vw, 56px);
+  margin: 24px 0 15px;
+  line-height: 1.02;
+}
+.project-copy h3 a:hover { color: var(--accent) }
+.project-copy p:not(.index) { text-wrap: pretty }
+.finding { margin-top: 10px }
+.project strong, .case strong { color: var(--ink); font-weight: 600 }
+.project-copy .stack {
+  font: 12px/1.75 var(--mono);
+  color: var(--muted);
+  margin-top: 22px;
+}
+.project-copy .actions { margin-top: 26px }
+.project-copy .text-link:not(.study-link) { color: var(--body) }
+.study-link::after { transform: none; background: var(--border) }
+.study-link:hover { color: var(--accent) }
+.study-link:hover svg, .case-next a:hover svg { transform: translateX(4px) }
+[data-motion="playing"] .project[data-entered] .project-copy { animation: drift .62s var(--ease) }
+[data-motion="playing"] .project[data-entered] .simulation { animation: unfold .62s var(--ease) }
+[data-motion="playing"] .project:nth-child(even)[data-entered] .simulation { animation-name: reveal-left }
+@keyframes reveal-left { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0) } }
+
+/* Each drawing uses one ink, one paper tint and the same signal color. */
+.simulation {
+  --tint: #e0e9ed;
+  --pen: #36536b;
+  --card: color-mix(in srgb, var(--tint), white 48%);
+  --side: color-mix(in srgb, var(--tint), var(--pen) 16%);
+  --shade: color-mix(in srgb, var(--tint), var(--pen) 34%);
+  --lit: color-mix(in srgb, var(--tint), var(--pen) 27%);
+  --guide: color-mix(in srgb, var(--pen) 22%, transparent);
+  color: var(--pen);
+  background: var(--tint);
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.analyst { --tint: #e9e4d9; --pen: #634d32 }
+.scheduler { --tint: #dce5df; --pen: #385546 }
+.chat { --tint: #e2e4ec; --pen: #474d70 }
+.ppe { --tint: #ecdfd4; --pen: #72462f }
+[data-theme="dark"] .simulation {
+  --card: color-mix(in srgb, var(--tint), black 16%);
+  --side: color-mix(in srgb, var(--tint), var(--pen) 14%);
+  --shade: color-mix(in srgb, var(--tint), var(--pen) 23%);
+  --lit: color-mix(in srgb, var(--tint), var(--pen) 32%);
+}
+[data-theme="dark"] .rag { --tint: #24333d; --pen: #bed7e7 }
+[data-theme="dark"] .analyst { --tint: #373128; --pen: #e6d3b7 }
+[data-theme="dark"] .scheduler { --tint: #26372e; --pen: #bbd7c6 }
+[data-theme="dark"] .chat { --tint: #2e303d; --pen: #cbd0e4 }
+[data-theme="dark"] .ppe { --tint: #392e25; --pen: #ebc9b7 }
+.simulation .stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.79;
+  background-image: radial-gradient(var(--guide) .65px, transparent .8px);
+  background-size: 16px 16px;
+  background-position: center;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.sim-label, .sim-counter {
+  position: absolute;
+  top: 20px;
+  font: 11px/1.3 var(--mono);
+  letter-spacing: .04em;
+}
+.sim-label { left: 22px }
+.sim-counter { right: 22px }
+.step-fallback { position: absolute; inset: 22% 10% 10%; display: grid; align-content: center; font-size: 14px }
+.drawing { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; stroke-width: 1.2; overflow: visible }
+.drawing .guides { stroke-dasharray: 3 5; stroke: var(--guide); stroke-width: .9 }
+.drawing .face { fill: var(--card); transition: fill .35s }
+.drawing .side { fill: var(--side) }
+.drawing .shade { fill: var(--shade) }
+.drawing .heavy { stroke-width: 3 }
+.drawing .highlight { fill: var(--shade); stroke: none }
+.drawing .active-layer .face { fill: var(--lit) }
+.drawing .active-layer .highlight { fill: var(--card) }
+.drawing .point, .drawing .mark { fill: currentColor; stroke: none }
+.drawing .active-layer .mark { fill: var(--signal) }
+.drawing .offline { fill: none }
+.drawing .interrupted { color: var(--accent); opacity: .68 }
+.drawing .trace { stroke-dasharray: 4 3; opacity: .75 }
+.drawing .signal { stroke: var(--signal); stroke-width: 5; stroke-dasharray: 5 95; stroke-linecap: round }
+.drawing .scan { stroke: var(--signal); stroke-width: 2 }
+.simulation figcaption { margin-inline: 22px; border-top: 1px solid var(--guide) }
+.sim-row, .sim-controls { display: flex; align-items: center }
+.sim-row { justify-content: space-between; padding-block: 8px; min-height: 62px; gap: 6px }
+.step-title { display: block; font-size: 15px; font-weight: 515 }
+.sim-controls { margin-right: -12px }
+.sim-controls .icon:nth-child(2) svg { width: 14px; height: 14px }
+.simulation[data-running="true"] .signal { animation: send 1.8s linear infinite backwards }
+.simulation[data-running="true"] .fragment { animation: split 1.8s var(--ease) calc(var(--i) * 80ms) infinite }
+.simulation[data-running="true"] .active-layer .rank { animation: rank 1.8s var(--ease) calc(var(--i) * 90ms) infinite }
+.simulation[data-running="true"] .bar-lift, .simulation[data-running="true"] .queue {
+  animation: lift 3.6s ease-in-out calc(var(--i) * -.5s) infinite;
+}
+.simulation[data-running="true"] .scan { animation: scanning 3.6s ease-in-out infinite }
+.simulation[data-running="true"] .step-title { animation: drift .28s var(--ease) }
+@keyframes send { from { stroke-dashoffset: 5 } to { stroke-dashoffset: -95 } }
+@keyframes split { 50% { translate: 12px -8px } }
+@keyframes rank { 50% { translate: 0 -8px } }
+@keyframes lift { 50% { transform: translateY(-7px) } }
+@keyframes scanning { 0%, 100% { transform: translateY(58px) } 50% { transform: translateY(-58px) } }
+
+.case { width: 100%; height: 100%; max-width: none; max-height: none; overflow-x: clip }
+.case::backdrop { background: var(--paper) }
+.case-toolbar { position: sticky; top: 0; background: var(--paper); z-index: 2 }
+.case-toolbar .wrap { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); height: var(--bar) }
+.case-toolbar button:first-child { display: flex; align-items: center; gap: 10px; margin-right: auto; min-height: 44px; font-size: 15px }
+.case-toolbar button:first-child:hover { color: var(--accent) }
+.case-toolbar button:first-child svg { width: 18px }
+.case-body {
+  display: grid;
+  grid-template-columns: 45% 48%;
+  column-gap: 7%;
+  align-items: start;
+  padding-block: clamp(50px, 5vw, 81px);
+}
+.case-main h1 { font-size: clamp(54px, 5.3vw, 86px); margin: 28px 0 20px }
+.case-main .lead { margin-bottom: 24px }
+.case .simulation { grid-area: 1 / 2 / span 2; position: sticky; top: calc(var(--bar) + 36px) }
+.case .simulation p { color: inherit; font-size: 14px; line-height: 1.55; min-height: 4.65em; margin: 0 0 10px }
+.case .simulation .sql { font-family: var(--mono) }
+.case-copy h2 { font-size: clamp(31px, 2.9vw, 44px); margin: 44px 0 18px; letter-spacing: -.03em }
+.case-copy p { overflow-wrap: anywhere }
+.case-copy :is(ol, ul) { list-style-position: outside; padding-left: 1.6em; margin: 0; line-height: 1.65; color: var(--body) }
+.case-copy li { margin-bottom: 10px; padding-left: 5px }
+.case-copy li::marker { font: 13px var(--mono); color: var(--accent) }
+.case-copy ul { padding-left: 1em }
+.case-next { border-top: 1px solid var(--line); padding-block: 45px }
+.case-next a { display: flex; align-items: center; gap: 16px; font: 400 clamp(28px, 3.2vw, 48px)/1.2 var(--serif); letter-spacing: -.03em }
+.case-next a span { margin-right: auto; font: 14px var(--mono); letter-spacing: normal; color: var(--muted) }
+.case-next a svg { transition: transform .22s var(--ease) }
+[data-motion="playing"] .case[open] .case-main { animation: arrive .48s var(--ease) }
+[data-motion="playing"] .case[open] .simulation { animation: drift .5s var(--ease) }
+:root:not(:has(.case[open])) .stage[data-shared],
+.case .stage { view-transition-name: project-drawing }
+:root:has(.stage[data-shared]) .case[open] :is(.simulation, .case-main) { animation: none }
+::view-transition-group(project-drawing) { animation-duration: .46s; animation-timing-function: var(--ease) }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .38s }
+@media (max-width: 1100px) {
+  .project { grid-template-columns: 50% 44%; gap: 6% }
+  .project:nth-child(even) { grid-template-columns: 44% 50% }
+  .project-copy h3 { margin-block: 15px 12px }
+  .project-copy p:not(.index, .stack) { font-size: 15px }
+  .project-copy .actions, .project-copy .stack { margin-top: 15px }
+  .case-body { grid-template-columns: 47% 48%; column-gap: 5% }
+}
+@media (max-width: 920px) {
+  .simulation .stage { aspect-ratio: 1.45 }
+  .simulation figcaption { margin-inline: 15px }
+  .sim-label { left: 15px; top: 14px }
+  .sim-counter { right: 15px; top: 14px }
+  .sim-row { min-height: 56px; padding-block: 6px }
+  .step-title { font-size: 14px }
+  .project-copy .actions { gap: 18px }
+}
+@media (max-width: 750px) {
+  .work-header { align-items: flex-start; flex-direction: column; padding-bottom: 20px; gap: 6px }
+  .work-header h2 { font-size: clamp(35px, 9vw, 52px) }
+  #work-title sup { font-size: 11px; margin-left: 7px }
+  .filters { padding-left: 13px }
+  .project, .project:nth-child(even) { grid-template-columns: 1fr; gap: 25px; padding-block: 36px }
+  .project:first-child { padding-top: 0 }
+  .project:nth-child(even) .simulation { grid-area: auto }
+  .project-copy h3 { font-size: clamp(36px, 8vw, 45px) }
+  .project-copy .actions { gap: 28px }
+  .simulation .stage { aspect-ratio: 1.68 }
+  .sim-controls button.icon { width: 44px; height: 44px }
+  .case-body { display: flex; flex-direction: column; padding-block: 37px; align-items: stretch }
+  .case .simulation { position: relative; top: auto; margin-top: 30px }
+  .case-main h1 { font-size: clamp(45px, 11vw, 63px) }
+  .case-toolbar .wrap { gap: 6px }
+  .case-toolbar button:first-child, .case-toolbar .text-link { font-size: 14px; gap: 6px }
+  .case-toolbar .text-link .lucide-arrow-up-right { display: none }
+  .case-next a { flex-wrap: wrap; gap: 12px }
+  .case-next a span { width: 100% }
+}
+@media (max-height: 640px) {
+  .case .simulation { position: relative; top: auto }
+}
+@media (min-width: 590px) and (max-width: 750px) and (max-height: 520px) {
+  .simulation .stage { aspect-ratio: 2.55 }
+}
+@media (max-width: 390px) {
+  .simulation figcaption { margin-inline: 11px }
+  .step-title { font-size: 13px }
+  .sim-label, .sim-counter { font-size: 10px }
+  .project-copy .text-link { font-size: 14px }
+}
