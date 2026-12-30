@@ -5,6 +5,7 @@ export const resume = './Omkar-Shewalkar-Resume.pdf'
 const rag = {
   id: 'rag',
   title: 'AI RAG Chatbot',
+  lesson: 'A search engine can understand a question and still miss an exact term. Adding keyword search and reranking to vector search improved retrieval precision by about 35%.',
   category: 'AI & ML',
   repo: 'ai-rag-chatbot',
   intro: 'Ask a question across a collection of documents and trace the answer back to its sources.',
@@ -33,6 +34,7 @@ const rag = {
 const analyst = {
   id: 'analyst',
   title: 'Autonomous Data Analyst',
+  lesson: 'A SQL query can run successfully and still answer the wrong question. Measuring SQL execution and answer accuracy separately made that gap visible.',
   category: 'AI & ML',
   repo: 'autonomous-data-analyst',
   intro: 'An agent that inspects unfamiliar datasets, turns questions into SQL and explains the results with charts.',
@@ -63,6 +65,7 @@ const analyst = {
 const chat = {
   id: 'chat',
   title: 'Real-Time Chat Application',
+  lesson: 'One person can have several open connections. Tracking them together in Redis keeps someone online when they close one tab but leave another open.',
   category: 'Systems',
   repo: 'chat-app',
   intro: 'One-to-one messaging with encrypted chat history and online status that stays in sync across connections.',
@@ -91,6 +94,7 @@ const chat = {
 const scheduler = {
   id: 'scheduler',
   title: 'Distributed Task Scheduler',
+  lesson: 'A worker can crash after claiming a job. Giving each claim an expiry time lets another worker recover the task when the first one stops sending heartbeats.',
   category: 'Systems',
   repo: 'distributed-task-scheduler',
   intro: 'A job scheduler that prioritizes work across concurrent workers and recovers unfinished tasks after a crash.',
@@ -121,6 +125,7 @@ const scheduler = {
 const ppe = {
   id: 'ppe',
   title: 'PPEGuard',
+  lesson: 'A missing hardhat can appear in hundreds of video frames. Grouping consecutive detections into one timestamped incident makes the footage easier to review.',
   category: 'AI & ML',
   repo: 'PPEGuard',
   intro: 'A computer vision system that flags missing protective equipment and groups video detections into incidents.',

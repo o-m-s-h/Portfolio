@@ -15,8 +15,7 @@ const rings = Array.from({ length: count }, (_, i) => {
   const warmth = (.5 + .5 * sin(angle + .55)) ** 2
   return {
     angle, c: cos(angle), s: sin(angle),
-    light: `rgba(${31 + 126 * warmth},${29 + 45 * warmth},${24 + 14 * warmth},${.88 - .17 * warmth})`,
-    dark: `rgba(${242 - 7 * warmth},${233 - 80 * warmth},${212 - 101 * warmth},.72)`,
+    ink: `rgba(${31 + 126 * warmth},${29 + 45 * warmth},${24 + 14 * warmth},${.88 - .17 * warmth})`,
   }
 })
 
@@ -27,7 +26,7 @@ export function createRenderer(canvas) {
   if (!ctx) return null
   const frames = new Float32Array(count * 6)
   const k = .5522847498
-  return (params, time, yaw, pitch, dark) => {
+  return (params, time, yaw, pitch) => {
     const { width, height } = canvas
     const t = time * tau / 26000
     const tilt = params.tilt + .085 * sin(t * 2) + pitch
@@ -69,7 +68,7 @@ export function createRenderer(canvas) {
       const x = frames[j], y = frames[j + 1]
       const u = frames[j + 2], v = frames[j + 3]
       const a = frames[j + 4], b = frames[j + 5]
-      ctx.strokeStyle = dark ? rings[i].dark : rings[i].light
+      ctx.strokeStyle = rings[i].ink
       ctx.beginPath()
       ctx.moveTo(x + u, y + v)
       ctx.bezierCurveTo(x + u + k*a, y + v + k*b, x + a + k*u, y + b + k*v, x + a, y + b)

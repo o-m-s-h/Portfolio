@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MotionButton, useInView, useMotion } from './motion'
 import { createRenderer, forms } from './lineRenderer'
 
-export default function Sculpture({ dark, covered }) {
+export default function Sculpture({ covered }) {
   const canvas = useRef(null)
   const [index, setIndex] = useState(0)
   const [fallback, setFallback] = useState(false)
@@ -29,7 +29,7 @@ export default function Sculpture({ dark, covered }) {
       for (const key in state.shape) {
         if (key !== 'name') state.shape[key] += (forms[index][key] - state.shape[key]) * ease
       }
-      draw(state.shape, state.t, state.yaw, state.pitch, dark)
+      draw(state.shape, state.t, state.yaw, state.pitch)
     }
     function resize() {
       const rect = surface.getBoundingClientRect()
@@ -63,7 +63,7 @@ export default function Sculpture({ dark, covered }) {
       sizes?.disconnect()
       window.removeEventListener('resize', resize)
     }
-  }, [running, dark, index])
+  }, [running, index])
 
   function start(event) {
     if (!running || !event.isPrimary || event.button !== 0) return

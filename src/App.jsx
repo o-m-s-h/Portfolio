@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { flushSync } from 'react-dom'
 import {
   ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Github,
-  Globe2, Menu, Moon, Search, Sun, X,
+  Globe2, Menu, Search, X,
 } from 'lucide-react'
 import { MotionButton, useMotion, useReveals } from './motion'
 import { email, github, projects, resume } from './projects'
@@ -12,16 +12,22 @@ import { CaseStudy, ProjectList, projectUrl } from './Work'
 const sections = ['Home', 'Projects', 'About', 'Contact']
 const skills = [
   ['Languages', 'Python, JavaScript, Java, SQL'],
-  ['Development', 'React, FastAPI, Node.js, Express, REST, WebSockets'],
-  ['AI & ML', 'PyTorch, LangGraph, LangChain, SentenceTransformers, YOLOv8, OpenCV'],
-  ['Data', 'PostgreSQL, Redis, MongoDB, ChromaDB, DuckDB, MySQL'],
+  ['Web development', 'React, Node.js, Express, FastAPI, REST APIs, WebSockets, Socket.IO'],
+  ['Databases & caching', 'PostgreSQL, MySQL, MongoDB, Redis, ChromaDB, DuckDB'],
+  ['Distributed systems', 'Priority queues, atomic task claims, worker leases, retries, idempotency and failure recovery'],
+  ['Search & retrieval', 'Retrieval-augmented generation (RAG), semantic chunking, SentenceTransformers, vector search, BM25 and CrossEncoder reranking'],
+  ['AI agents', 'LangGraph, LangChain, tool orchestration, schema inspection and natural language to SQL'],
+  ['Data analysis', 'Pandas, NumPy, statistical analysis, hypothesis testing and data visualization'],
+  ['Computer vision', 'PyTorch, YOLOv8, Ultralytics, OpenCV, object detection and video processing'],
+  ['Application security', 'JWT authentication, session management, message encryption and rate limiting'],
+  ['Testing & evaluation', 'Load testing, simulated worker failures, retrieval accuracy, precision, recall and mAP'],
 ]
 
 function ResumeLink({ className = 'text-link' }) {
   return <a className={className} href={resume} target="_blank" rel="noreferrer">Résumé <ArrowUpRight aria-hidden="true" /></a>
 }
 
-function Header({ dark, toggleTheme }) {
+function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('Home')
   const button = useRef(null)
@@ -71,9 +77,6 @@ function Header({ dark, toggleTheme }) {
           ))}
         </nav>
         <div className="nav-actions">
-          <button className="icon theme" aria-label={'Switch to ' + (dark ? 'light' : 'dark') + ' mode'} onClick={toggleTheme}>
-            {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-          </button>
           <ResumeLink className="resume" />
           <button className="icon menu" ref={button} aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen} aria-controls="nav" onClick={() => setMenuOpen(value => !value)}>
@@ -100,7 +103,7 @@ function LocalTime() {
   )
 }
 
-function Intro({ dark, covered }) {
+function Intro({ covered }) {
   return (
     <section id="home" className="hero wrap" aria-labelledby="name" tabIndex={-1}>
       <div className="hero-copy">
@@ -112,39 +115,46 @@ function Intro({ dark, covered }) {
           <a className="text-link" href={github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub <ArrowUpRight aria-hidden="true" /></a>
         </div>
       </div>
-      <Sculpture dark={dark} covered={covered} />
+      <Sculpture covered={covered} />
       <LocalTime />
     </section>
   )
 }
 
-function About() {
+function About({ openProject }) {
   const ref = useReveals()
   return (
     <section className="about" id="about" aria-labelledby="about-heading" tabIndex={-1}>
       <div className="wrap about-body" ref={ref}>
         <div className="bio" data-reveal="">
           <h2 id="about-heading">About <em>me</em></h2>
-          <p className="lead">I’m interested in what makes software dependable, from the way a backend handles a failed job to the evidence behind an AI-generated answer.</p>
-          <p>I study computer science in Hyderabad, India. I build APIs in Python and Node.js and interfaces in React. My messaging app taught me how to keep a user’s online status consistent across multiple connections. In my task scheduler, I used Redis queues and worker leases so another worker could finish a job after a crash.</p>
-          <p>In my document search project, I tested whether the chatbot could find the passages it needed. Adding keyword search and reranking improved retrieval precision by about 35% over vector search alone.</p>
-          <p>For PPEGuard, I trained a model to detect missing safety equipment. I grouped consecutive detections into one timestamped event so a reviewer could find each incident in the footage.</p>
+          <p className="lead">Omkar Shewalkar studies computer science in Hyderabad, India. His interests range from how a chatbot finds evidence for an answer to how a distributed system recovers from a crash.</p>
+          <h3>Lessons from each project</h3>
+          <ul className="lessons">
+            {projects.map(project => (
+              <li key={project.id}>
+                <a href={projectUrl(project)} aria-haspopup="dialog" onClick={event => openProject(event, project)}>
+                  {project.title} <ArrowUpRight aria-hidden="true" size={16} />
+                </a>
+                <p>{project.lesson}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="takeaway">Across all five projects, Omkar learned to start with the outcome a person needs, then test the cases where the software could report success and still let them down.</p>
           <ResumeLink />
         </div>
-        <div className="background">
-          <div id="education" tabIndex={-1} data-reveal="">
-            <h3>Education</h3>
-            <p className="degree">B.E. in Computer Science Engineering</p>
-            <p>Artificial Intelligence and Machine Learning</p>
-            <p>Keshav Memorial Engineering College, Hyderabad</p>
-            <p className="education-meta">2023–2027 <span>CGPA 8.34</span></p>
-          </div>
-          <div id="skills" tabIndex={-1} data-reveal="">
-            <h3>Technical skills</h3>
-            <dl>
-              {skills.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}
-            </dl>
-          </div>
+        <div id="education" tabIndex={-1} data-reveal="">
+          <h3>Education</h3>
+          <p className="degree">B.E. in Computer Science Engineering</p>
+          <p>Artificial Intelligence and Machine Learning</p>
+          <p>Keshav Memorial Engineering College, Hyderabad</p>
+          <p className="education-meta">2023–2027 <span>CGPA 8.34</span></p>
+        </div>
+        <div id="skills" tabIndex={-1} data-reveal="">
+          <h3>Technical skills</h3>
+          <dl>
+            {skills.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}
+          </dl>
         </div>
       </div>
     </section>
@@ -239,17 +249,10 @@ const projectAtUrl = () => projects.find(project => projectUrl(project) === wind
 const title = document.title
 
 export default function App() {
-  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark')
   const [project, setProject] = useState(projectAtUrl)
   const [search, setSearch] = useState(false)
   const { paused } = useMotion()
   const covered = Boolean(project || search)
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
-    try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch {}
-  }, [dark])
 
   useEffect(() => {
     // On a fresh load the browser may look for a fragment before React
@@ -346,11 +349,11 @@ export default function App() {
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
-      <Header dark={dark} toggleTheme={() => setDark(value => !value)} />
+      <Header />
       <main id="main" tabIndex={-1}>
-        <Intro dark={dark} covered={covered} />
+        <Intro covered={covered} />
         <ProjectList covered={covered} openProject={openProject} />
-        <About />
+        <About openProject={openProject} />
       </main>
       <Contact openSearch={() => setSearch(true)} />
       {project && <CaseStudy key={project.id} project={project} covered={search} onClose={closeProject} openProject={openProject} />}
